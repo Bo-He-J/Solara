@@ -30,12 +30,48 @@
 - 🛠️ 调试控制台：按下 Ctrl + D 呼出实时日志面板，便于排查接口或交互异常。
 
 ## 🚀 快速上手
-根据使用的托管平台，推荐使用 Cloudflare Pages 进行部署：
+支持多种部署方式，您可以根据自己的服务器环境选择最合适的一种：
 
-### ✅ Cloudflare Pages
-1. Fork 或克隆本仓库。
-2. 按照 Cloudflare Pages 文档创建站点，并将本仓库作为构建来源或直接上传静态资源。
-3. 部署完成后，通过 Cloudflare Pages 分配的域名访问站点即可体验播放器。
+- [🐳 Docker 一键部署 (适合私有服务器)](#-docker-一键部署-适合私有服务器)
+- [✅ Cloudflare Pages 部署 (适合免服务器托管)](#-cloudflare-pages-部署-适合免服务器托管)
+
+---
+
+### 🐳 Docker 一键部署 (适合私有服务器)
+无需下载和编译源码，只需在您的服务器上新建一个空白目录，创建 `docker-compose.yml` 文件，并复制填入以下内容：
+
+```yaml
+version: '3.8'
+
+services:
+  solara:
+    image: ghcr.io/akudamatata/solara:latest
+    container_name: solara
+    restart: always
+    ports:
+      - "8787:8787"
+    environment:
+      # 在这里配置你的 Solara 登录口令
+      - PASSWORD=your_secure_password_here
+    volumes:
+      # 持久化存储 D1 数据库（收藏夹和播放数据）
+      - ./data:/app/data
+```
+
+保存文件后，在同一目录下打开终端，依次执行以下两条命令：
+```bash
+docker compose pull
+docker compose up -d
+```
+启动成功后，通过 `http://服务器IP:8787` 即可立即访问你的专属音乐播放器。
+
+---
+
+### ✅ Cloudflare Pages 部署 (适合免服务器托管)
+如果您没有自己的服务器，可以直接使用 Cloudflare 免费部署：
+1. Fork 或克隆本仓库到您自己的 GitHub 账号下。
+2. 登录 Cloudflare 控制台，按照 Cloudflare Pages 文档创建站点，并将本仓库作为构建来源或直接上传静态资源。
+3. 部署完成后，通过 Cloudflare Pages 分配的域名访问站点即可。
 
 ## ⚙️ 配置提示
 - API 基地址定义在 functions/proxy.ts 中的第1行，可替换为自建接口域名。
@@ -69,6 +105,11 @@
 ## 🔐 访问控制设置
 - **Cloudflare Pages：** 在项目的 **Settings → Functions → Environment variables** 中新增名为 `PASSWORD` 的环境变量，值为希望设置的访问口令。
 - 部署完成后，未登录的访问者会被自动重定向到 `/login` 页面并需输入该口令；若想关闭访问口令，删除该环境变量并重新部署即可。
+
+## 🌐 多语言设置 (English Version)
+- **Cloudflare Pages：** 在项目的 **Settings → Functions → Environment variables** 中新增名为 `LANGUAGE` 的环境变量，值为 `ENG`。
+- 部署完成后，站点将会自动切换为全英文界面。若想恢复中文界面，删除该环境变量或修改为其他值后重新部署即可。
+
 ## 🎵 使用流程
 1. 输入关键词并选择想要的曲库后发起搜索。
 2. 在结果列表中可试听、播放、下载或加入播放队列。
